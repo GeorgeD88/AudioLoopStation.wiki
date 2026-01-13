@@ -1,5 +1,3 @@
-# Risk Register & Mitigations
-
 This page tracks the primary technical risks identified during our requirements phase and our strategies to handle them.
 
 | Risk | Impact | Mitigation |
