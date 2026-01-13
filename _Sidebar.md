@@ -7,6 +7,9 @@
 * [[System Design]]
 * [[Team Standards for Development]]
 * [[Decision Log]]
+* [[Assumptions, Dependencies, Constraints]]
+* [[Risk Register & Mitigations]]
+* [[User Guide]]
 
 # Development
 * [[Developer Setup & Project Conventions]]
