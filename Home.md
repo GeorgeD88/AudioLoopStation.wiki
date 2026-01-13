@@ -1,5 +1,3 @@
-# Home
-
 * [What Is Audio Loop Station?](#what-is-audio-loop-station)
 * [What Is Audio Loop Station For?](#what-is-audio-loop-station-for)
 * [What Problem Does It Solve?](#what-problem-does-it-solve)
