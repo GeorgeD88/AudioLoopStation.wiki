@@ -1,5 +1,3 @@
-# User Guide
-
 This guide outlines the core workflows for using Audio Loop Station, based on our primary user stories from the Audio Loop Station Requirements doc.
 
 ## 1. Recording Your First Loop
