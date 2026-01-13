@@ -1,5 +1,3 @@
-# Assumptions, Dependencies, Constraints
-
 ## System Dependencies
 
 **System Software**
