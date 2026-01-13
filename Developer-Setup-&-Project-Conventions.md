@@ -1,17 +1,4 @@
-# Audio Loop Station
-
-Real-time multi-track audio looping application for live performance and music creation.
-
-## Overview
-
-Audio Loop Station enables musicians to record, layer, and manipulate up to four audio tracks in synchronized loops. Built with C++ and the JUCE framework for professional-grade audio quality and cross-platform compatibility.
-
-**Key Features:**
-- Real-time recording and playback with <10ms latency
-- 4 independent tracks with individual volume and pan controls
-- Sample-accurate synchronization across all tracks
-- Multiple loop management for song sections
-- Cross-platform support (Windows, macOS, Linux)
+**Last Updated:** January 2025 | **Owner:** Maddox Nehls
 
 ## Prerequisites
 
@@ -128,37 +115,21 @@ TBD
 
 ## Current Development Status
 
-**Progress Report #2 - November 2024**
+**Developemnt Plan - January 2026**
 
-### ✅ Completed
-- Project structure and CMake build system
-- JUCE application framework integration
-- Basic main window and UI layout
-- Audio device enumeration and selection
-- Development environment setup documentation
+### Common Issues
 
-### 🚧 In Progress
-- Track recording functionality
-- Audio I/O pipeline implementation
-- UI components (track controls, transport buttons)
-- Circular buffer for loop playback
+**"JUCE not found":**
+- Set JUCE_PATH environment variable
+- Or specify in CMake: `cmake .. -DJUCE_PATH=/path/to/juce`
 
-### 📋 Planned (Next Sprint)
-- Multi-track mixer with volume/pan controls
-- Loop synchronization engine
-- Mute/solo functionality
-- Project save/load system
+**"CMake version too old":**
+- Update CMake to 3.15+
 
-## Testing Your Build
-
-After building successfully, verify the application works:
-
-1. **Application launches** - Main window appears with no crashes
-2. **Audio device selection** - Dropdown menu shows available audio devices
-3. **UI renders correctly** - Simple square UI for now
-4. **No console errors** - Check terminal/console output for errors
-
-## Usage (Current Features)
+**Linux: "ALSA library not found":**
+```bash
+sudo apt-get install libasound2-dev
+```
 
 ### Audio Configuration
 1. Launch the application
@@ -166,9 +137,6 @@ After building successfully, verify the application works:
 3. Select your audio input device (microphone/interface)
 4. Select your audio output device (speakers/headphones)
 5. Adjust buffer size (256 samples recommended for most systems)
-
-### Basic Recording (Coming Soon)
-Currently implementing: Click Record on Track 1 to begin recording your first loop.
 
 ## Development Workflow
 
@@ -189,25 +157,5 @@ Currently implementing: Click Record on Track 1 to begin recording your first lo
 - Keep functions focused and concise
 
 ### Building for Development
-Use Debug configuration for development with extra logging:
-
-## Team
-
-**CS 461 - Fall 2024**
-- Vincewa Tran
-- Maddox Nehls
-- George Doujaiji
-- Besher Al Maleh
-
-## License
-
-TBD
-
-## Acknowledgments
-
-- Built with [JUCE Framework](https://juce.com/) by ROLI Ltd.
-- Inspired by classic hardware loop stations (Boss RC-505, Electro-Harmonix 95000)
-- Oregon State University CS 461 Capstone Project
-
-
-**Status**: Active Development | **Version**: 0.1.0-alpha | **Last Updated**: November 2024
+    Use Debug configuration for development with extra logging
+---
