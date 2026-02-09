@@ -41,11 +41,110 @@ Audio Loop Station accomplishes this through a specific workflow and architectur
 
 ---
 
+## Development and Contributing
+Our team follows a standard Integration Manager Workflow where each developer works in their own fork and an integration manager coordinates the merging of contributions by each team member into main. Team members are expected to regularly monitor for changes and keep their branches updated. 
+
 ### Development Team
 * Maddox Nehls
 * Besher Al Maleh
 * Vincewa Tran
 * George Doujaiji
+
+### Git Repository Structure 
+
+```
+main                    - Production-ready code
+[username]/dev          - Team members forks
+or
+[username]/task-##      - Task specific branching (optional but recommended)
+```
+
+### Workflow 
+
+Starting a new task
+
+```
+# Sync your fork's dev branch with upstream
+git fetch upstream
+git checkout dev
+git merge upstream/dev
+
+# Create task branch from dev
+git checkout -b task-##
+```
+
+Pushing to your fork (task -> fork)
+
+```
+git push origin task-18
+```
+
+Keeping branches updated 
+
+```
+# While on task-18
+git fetch upstream
+git merge upstream/dev
+
+```
+
+### Pull Request & Review Process 
+1. Prepare for PR 
+- update branch
+- run tests and verify functionality 
+2. Create a Pull Request
+- include task and functionality in the title
+- detail what was completed and note any blockers
+3. Code Review
+- just one approval required for merging
+- reviewer should leave detailed comments for required fixes
+- address reviewer comments by pushing to the same branch
+4. After Approval
+- delete task branch 
+- update local repository
+
+### Commit Messages 
+```
+Task-## AND/OR functional area AND/OR purpose (addition/testing/deletion)
+- detailed explanation of changes
+- reference an issue # if applicable
+- note breaking changes
+```
+
+### Merge Conflicts 
+1. Fetch latest from upstream
+```
+git fetch upstream
+git checkout task-18
+git merge upstream/dev
+```
+2. Resolve conflicts in the editor 
+3. Test
+4. Push 
+
+### Git Command Quick Reference 
+```
+# Setup upstream remote (one-time)
+git remote add upstream https://github.com/organization/repo.git
+
+# Daily sync
+git checkout dev
+git pull upstream dev
+git push origin dev
+
+# Create feature branch
+git checkout -b task-18
+
+# Update feature branch
+git checkout task-18
+git merge upstream/dev
+
+# After PR merge
+git checkout dev
+git pull upstream dev
+git branch -d task-18
+git push origin --delete task-18  # Delete remote branch
+```
 
 
 **Version**: 1.0 (Preliminary) | **Last Updated**: January 2026
