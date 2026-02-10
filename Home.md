@@ -103,6 +103,9 @@ git merge upstream/dev
 - delete task branch 
 - update local repository
 
+#### How Our Branching Strategy Prevents Conflicts/Confusion
+By keeping all development work in isolated task branches and protecting main, our workflow ensures that stable code is never modified directly. Regularly syncing branches with upstream changes helps catch integration issues early and reduces large merge conflicts. Requiring pull requests with at least 1 approval, resolved review comments, and re-approval after new commits ensures that all changes are reviewed and clearly understood before merging. This process keeps collaboration organized, maintains a stable codebase, and minimizes confusion as multiple team members work in parallel.
+
 ### Commit Messages 
 ```
 Task-## AND/OR functional area AND/OR purpose (addition/testing/deletion)
