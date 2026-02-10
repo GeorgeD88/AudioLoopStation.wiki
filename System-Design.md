@@ -89,6 +89,41 @@ User Input → UI → APVTS/CommandQueue → Audio Thread → Audio Hardware
                                         Load → Restore State
 ```
 
-For complete design details, see [Design Document](https://docs.google.com/document/d/1xdxvUOU2_QBMsZe5XwFOYH5pWdHjw87xU8yo7b2s84Y/edit?usp=sharing).
+## Core Implementation Details: Circular Buffer & Memory Management
 
+**Component:** `CircularBuffer.cpp`
+**Owner:** Loop & Sync Engine (George/Vincewa)
+
+The `CircularBuffer` class is the critical storage mechanism for the loop station. It implements a **lock-free ring buffer** that allows the audio thread to read and write continuously without dynamic memory allocation, adhering to our strict "Real-time thread" requirements.
+
+### 1. Dual-Mode Operation
+The buffer operates in two distinct states to handle the transition from "Recording" to "Looping":
+* **FIFO Mode (Recording):** Uses `juce::AbstractFifo` to manage write pointers. This ensures we safely cross the boundary between incoming audio data and our internal storage.
+* **Modulo Mode (Playback):** Once a loop is established, we bypass standard FIFO logic. Instead, we use manual pointer arithmetic (`readPosition % loopLength`) to wrap the read head indefinitely.
+
+### 2. Lock-Free Concurrency
+To satisfy our architecture's requirement that the Audio Thread **NEVER blocks**, we avoid standard mutexes. Instead, we use `std::atomic` variables for shared state:
+* `writePosition`: Tracks where incoming audio is being deposited.
+* `readPosition`: Tracks the playback head.
+* `loopLength`: Defines the "active" region of the allocated buffer.
+
+### 3. The "Split-Wrap" Logic
+Because the buffer is linear in memory but logical in operation, valid audio data often wraps around the end of the array back to the beginning. The `write` and `read` methods handle this by splitting operations into two blocks:
+
+```cpp
+// Logic from CircularBuffer::read
+int size1 = juce::jmin(numSamples, currentLoopLength - currentReadPosition);
+int size2 = (numSamples > size1) ? (numSamples - size1) % currentLoopLength : 0;
+
+// Pass 1: Read to the end of the buffer
+if (size1 > 0) readFromBuffer(start1, dest, 0, size1);
+// Pass 2: Wrap around and read from index 0
+if (size2 > 0) readFromBuffer(start2, dest, size1, size2);
+
+### 4. Dynamic Loop Sizing vs. Static Allocation
+* **Initialization:** We allocate the *maximum* possible size (e.g., 30 seconds) during `prepareToPlay`. This prevents memory allocation glitches during performance.
+* **Runtime:** The `loopLength` atomic restricts playback to the actually recorded segment. If a user records a 4-second loop, we only read indices `0` to `sampleRate * 4`, ignoring the rest of the pre-allocated buffer.
+```
 ---
+
+For complete design details, see [Design Document](https://docs.google.com/document/d/1xdxvUOU2_QBMsZe5XwFOYH5pWdHjw87xU8yo7b2s84Y/edit?usp=sharing).
