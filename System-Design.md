@@ -1,4 +1,4 @@
-**Last Updated:** January 2025 | **Owner:** Team
+**Last Updated:** February 2026 | **Owner:** Team
 
 ### Architecture Overview
 
@@ -88,6 +88,61 @@ User Input → UI → APVTS/CommandQueue → Audio Thread → Audio Hardware
                                             ↑
                                         Load → Restore State
 ```
+
+## Audio Engine: Implemented Architecture
+The following describes the actual implemented architecture based on the LoopTrack/LoopManager.
+
+### Component Diagram
+```mermaid
+graph TD
+    HOST["DAW / Plugin Host"] --> PP["AudioLoopStationAudioProcessor<br>PluginProcessor.h/.cpp"]
+
+    PP --> SE["SyncEngine<br>Global sample clock + BPM"]
+    PP --> LM["LoopManager<br>Owns all LoopTracks"]
+    PP --> ME["MixerEngine<br>Vol / Pan per track"]
+    PP --> APVTS["APVTS Parameters<br>TrackN_Volume / Pan / Mute / Solo"]
+
+    APVTS --> ME
+    APVTS --> UI
+
+    LM --> SE
+    LM --> T0["LoopTrack 0"]
+    LM --> T1["LoopTrack 1"]
+    LM --> TN["LoopTrack 2–N"]
+
+    T0 --> FIFO["gin::AudioFifo<br>Lock-free recording buffer"]
+    T0 --> SP["gin::SamplePlayer<br>Looped playback w/ crossfade"]
+    T0 --> SV["gin::EasedValueSmoother<br>Vol + Pan click-free fades"]
+    T0 --> SB["gin::ScratchBuffer<br>Pool: no audio-thread allocation"]
+
+    LM --> OUTS["Per-track AudioBuffers"]
+    OUTS --> ME
+
+    ME --> MASTER["Master Output Buffer"]
+
+    UI["UI Layer<br>MainComponent → TrackControlPanel<br>→ TrackStripComponent × N<br>+ TransportComponent"]
+    UI --> PP
+```
+
+### Component Descriptions
+
+#### AudioLoopStationAudioProcessor
+The main plugin entry point. Inherits from `juce::AudioProcessor` and owns the three core engines (SyncEngine, LoopManager, MixerEngine). Registers all APVTS parameters (`Track1_Volume`, `Track2_Pan`, etc.) in `createParameterLayout()` and routes the DAW's `processBlock()` calls through the engine chain. The only parameter it handles directly via listener callback is global Tempo, while all other parameters are read by MixerEngine.
+
+#### SyncEngine
+Global timekeeper for the plugin. Maintains a monotonically increasing sample counter (`globalSample`) and the current BPM. Provides thread-safe getters for sample position, time in seconds, and beat-aligned lengths (samples per beat, samples per bar). LoopTrack uses this to snap recorded loops to beat boundaries. All state is atomic, safe to read from any thread.
+
+#### LoopManager
+Owns an array of `MAX_TRACKS` LoopTrack instances (currently 4). Routes `processBlock()` to each track individually, collecting per-track output buffers into a vector that MixerEngine consumes. Provides global transport commands (`startAllPlayback()`, `stopAllPlayback()`, `clearAllTracks()`) and track access methods. Responsible for calling `syncEngine.advance(numSamples)` each block to tick the global clock forward.
+
+#### LoopTrack
+Individual loop track with a 4-state machine: Empty → Recording → Playing → Stopped. Contains the actual DSP chain: records input to `gin::AudioFifo`, plays back via `gin::SamplePlayer` with automatic crossfading, and applies per-track effects (reverse, slip, volume/pan smoothing). Uses `gin::ScratchBuffer` from a pre-allocated pool to avoid any memory allocation on the audio thread. Each track is fully independent; it can record, play, or stop without affecting others.
+
+#### MixerEngine
+Reads APVTS parameters (`TrackN_Volume`, `TrackN_Pan`, `TrackN_Mute`, `TrackN_Solo`) and applies gain ramps + stereo panning to each track's output buffer. Uses `juce::LinearSmoothedValue` for volume fades and `juce::dsp::Panner` for equal-power panning. Currently mixes all track outputs but does not yet implement the mute/solo routing logic (solo checking is implemented but not applied). Outputs the final mixed signal to the master buffer.
+
+#### Gin Library Components
+The Gin library (by Roland Rabien) provides several critical real-time-safe audio utilities used throughout the engine. **gin::AudioFifo** is a lock-free FIFO (one writer, multiple readers) used as the recording buffer in LoopTrack. `gin::SamplePlayer` handles looped playback with automatic crossfading at loop boundaries. `gin::EasedValueSmoother` provides click-free parameter smoothing with quadratic easing for volume and pan. `gin::ScratchBuffer` allocates temporary buffers from a pre-allocated pool, ensuring zero allocation on the audio thread during `processBlock()`.
 
 ## Core Implementation Details: Circular Buffer & Memory Management
 
