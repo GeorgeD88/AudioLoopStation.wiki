@@ -41,6 +41,12 @@ Audio Loop Station accomplishes this through a specific workflow and architectur
 
 ---
 
+## User Guide
+
+A complete user guide is available [here](https://docs.google.com/document/d/1ZVy_Q5DOq0Yu4z67nL5pVJqU3Qe--QI6-1pcIlqh6NA/edit?usp=sharing). 
+
+--- 
+
 ## Development and Contributing
 Our team follows a standard Integration Manager Workflow where each developer works in their own fork and an integration manager coordinates the merging of contributions by each team member into main. Team members are expected to regularly monitor for changes and keep their branches updated. 
 
